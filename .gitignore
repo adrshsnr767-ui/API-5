@@ -1,0 +1,8 @@
+# dependencies
+node_modules/
+
+# environment variables (sensitive data — password, secrets)
+.env
+
+# OS/editor generated files
+.DS_Store
