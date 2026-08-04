@@ -14,8 +14,6 @@ const Category = require("./modules/categoryModule");
 const verifyRole = require("./middleware/verifyRole");
 const AddToCart = require("./modules/addToCartModule");
 
-dataBaseConnect();
-
 const corsOptions = {
   origin: "http://localhost:3000",
   optionsSuccessStatus: 200,
@@ -49,13 +47,13 @@ app.post("/products", verifyRole, async (req, res) => {
     });
   }
 });
-// get all 
+// get all
 app.get("/products/all", async (req, res) => {
   try {
     const product = await Products.find();
-      res.status(200).json({
+    res.status(200).json({
       message: "Product Fetched Sucessfully",
-      data:product,
+      data: product,
     });
   } catch (error) {
     res.status(500).json({
@@ -121,6 +119,30 @@ app.post("/products/category", async (req, res) => {
   }
 });
 
+// get product by category
+app.get("/products/category/:categoryName", async (req, res) => {
+  try {
+    const { categoryName } = req.params;
+    const validateCategory = await Category.findOne({categoryName: categoryName});
+   
+    if (!validateCategory) {
+      return res.status(404).json({
+        message: "Not Found",
+      });
+    }
+    const catProducts = await Products.find({category:validateCategory._id}).populate("category");
+      res.status(200).json({
+      message: "product by category Fetched Sucessfully",
+      data: catProducts,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to Get a category ",
+      error: error.message,
+    });
+  }
+});
+
 // get product by id
 app.get("/products/:id", async (req, res) => {
   try {
@@ -170,7 +192,7 @@ app.put("/products/update/:id", verifyRole, async (req, res) => {
   }
 });
 
-// delete productr by id
+// delete product by id
 app.delete("/products/delete/:id", async (req, res) => {
   try {
     const { id } = req.params;
@@ -286,7 +308,12 @@ app.post("/cart/add", vefifyLoginToken, async (req, res) => {
   }
 });
 
-app.listen(port, () => {
+const startServer = async () => {
+  await dataBaseConnect();
 
-  console.log("server started sucessfully",port);
-});
+  app.listen(process.env.PORT || 3000, () => {
+    console.log("Server started");
+  });
+};
+
+startServer();
