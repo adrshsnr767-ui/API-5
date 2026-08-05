@@ -70,6 +70,7 @@ app.get("/products", async (req, res) => {
     const page = parseInt(req.query.page) || 1;
     const skip = (page - 1) * limit;
     const filter = q ? { name: { $regex: q, $options: "i" } } : {};
+    const total = await Products.countDocuments(filter)
     const product = await Products.find(filter)
       .limit(limit)
       .skip(skip)
@@ -77,6 +78,11 @@ app.get("/products", async (req, res) => {
     res.status(200).json({
       message: "Product Fetched Sucessfully",
       data: product,
+      pagenation:{
+        total,
+        page,
+        limit
+      }
     });
   } catch (error) {
     res.status(500).json({
